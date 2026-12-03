@@ -1,0 +1,2 @@
+typed.py:1: error: Incompatible types in assignment (expression has type "str", variable has type "int")  [assignment]
+typed.py:2: error: Argument 1 to "len" has incompatible type "int"; expected "Sized"  [arg-type]

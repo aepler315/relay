@@ -1,0 +1,70 @@
+# Copy to a Node project with a committed package-lock.json and Vitest, ESLint
+# (flat config), and TypeScript installed as dev dependencies.
+# Include only ordinary application and test sources in tsconfig.json. Exclude
+# .relay and tests/acceptance and keep their files out of normal source imports.
+# Replace the model placeholders and all four rates before using a live provider.
+# Rates are USD per million tokens. All-zero rates disable budget protection.
+
+[providers.anthropic]
+kind = "anthropic"
+api_key_env = "ANTHROPIC_API_KEY"
+
+[providers.openrouter]
+kind = "openai_compat"
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+
+[roles]
+mapper = { provider = "anthropic", model = "<mid-tier>", max_output_tokens = 8192 }
+architect = { provider = "anthropic", model = "<top-tier>", max_output_tokens = 16384 }
+builder = { provider = "anthropic", model = "<mid-tier>", max_output_tokens = 8192 }
+builder_escalated = { provider = "anthropic", model = "<top-tier>", max_output_tokens = 16384 }
+auditor = { provider = "openrouter", model = "<different-family>", max_output_tokens = 8192 }
+
+[prices]
+"<mid-tier>" = { input = 0.0, cached_input = 0.0, cache_write = 0.0, output = 0.0 }
+"<top-tier>" = { input = 0.0, cached_input = 0.0, cache_write = 0.0, output = 0.0 }
+"<different-family>" = { input = 0.0, cached_input = 0.0, cache_write = 0.0, output = 0.0 }
+
+[worktree]
+sync = [["npm", "ci"]]
+resync_on = ["**/package.json", "package-lock.json", ".npmrc"]
+path_prepend = ["node_modules/.bin"]
+exclude = ["**/node_modules/**", "**/coverage/**", "**/dist/**", ".relay/**"]
+
+[gates.commands]
+lint = ["eslint", "--ignore-pattern", "**/.relay/**", "--ignore-pattern", "**/tests/acceptance/**", "."]
+types = ["tsc", "--noEmit", "-p", "tsconfig.json"]
+test = ["vitest", "run", "--exclude", "**/.relay/**", "--exclude", "**/tests/acceptance/**"]
+# For a Jest repo, replace test above and single and batch below with the
+# commented alternatives. Configure your Jest transformer for TypeScript.
+# test = ["jest", "--ci", "--testPathIgnorePatterns", '[/\\]node_modules[/\\]', '[/\\]\.relay[/\\]', '[/\\]tests[/\\]acceptance[/\\]']
+
+[tests]
+single = ["vitest", "run", "{path}"]
+batch = ["vitest", "run", "{paths}"]
+# single = ["jest", "--ci", "--runTestsByPath", "{path}"]
+# batch = ["jest", "--ci", "--runTestsByPath", "{paths}"]
+disqualify_exit_codes = [2]
+disqualify_patterns = [
+  '\bSyntaxError:',
+  '\b(?:Cannot (?:find|resolve) (?:module|package)|Failed to resolve import)\b',
+  '\b(?:Failed to (?:parse|transform)|Transform failed)\b',
+  # ts-jest can put ANSI colors around the TypeScript diagnostic.
+  '(?:\b|\x1b\[[0-9;]*m)error(?:\x1b\[[0-9;]*m)*\s+TS\d+:|\bTSError:',
+  '\bNo test (?:files )?found\b|\bNo tests found\b',
+]
+
+[policy]
+protected_paths = [".relay/", "relay.toml", "tests/acceptance/"]
+runner_config_paths = [
+  "**/eslint.config.*",
+  "**/tsconfig.json",
+  "**/tsconfig.*.json",
+  "**/jest.config.*",
+  "**/vitest.config.*",
+  "**/vite.config.*",
+  "**/setupTests.*",
+  "**/jest.setup.*",
+  "**/vitest.setup.*",
+]

@@ -1,0 +1,58 @@
+# Copy to the root of an editable Python package with pytest, Ruff, and mypy
+# in its dev extra. Keep ordinary tests outside tests/acceptance.
+# Replace the model placeholders and all four rates before using a live provider.
+# Rates are USD per million tokens. All-zero rates disable budget protection.
+
+[providers.anthropic]
+kind = "anthropic"
+api_key_env = "ANTHROPIC_API_KEY"
+
+[providers.openrouter]
+kind = "openai_compat"
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+
+[roles]
+mapper = { provider = "anthropic", model = "<mid-tier>", max_output_tokens = 8192 }
+architect = { provider = "anthropic", model = "<top-tier>", max_output_tokens = 16384 }
+builder = { provider = "anthropic", model = "<mid-tier>", max_output_tokens = 8192 }
+builder_escalated = { provider = "anthropic", model = "<top-tier>", max_output_tokens = 16384 }
+auditor = { provider = "openrouter", model = "<different-family>", max_output_tokens = 8192 }
+
+[prices]
+"<mid-tier>" = { input = 0.0, cached_input = 0.0, cache_write = 0.0, output = 0.0 }
+"<top-tier>" = { input = 0.0, cached_input = 0.0, cache_write = 0.0, output = 0.0 }
+"<different-family>" = { input = 0.0, cached_input = 0.0, cache_write = 0.0, output = 0.0 }
+
+[worktree]
+bootstrap = [["python", "-m", "venv", ".venv"]]
+sync = [["python", "-m", "pip", "install", "-e", ".[dev]"]]
+resync_on = ["pyproject.toml", "requirements*.txt"]
+path_prepend = [".venv/Scripts", ".venv/bin"]
+exclude = [
+  "**/.venv/**",
+  "**/*.egg-info/**",
+  "**/__pycache__/**",
+  "**/.pytest_cache/**",
+  "**/.mypy_cache/**",
+  "**/.ruff_cache/**",
+  "**/build/**",
+  ".relay/**",
+]
+
+[gates.commands]
+lint = ["ruff", "check", "--extend-exclude", ".relay,tests/acceptance", "."]
+types = ["mypy", "--exclude", '(^|[/\\])(\.relay|tests[/\\]acceptance)([/\\]|$)', "."]
+test = ["pytest", "--ignore=.relay", "--ignore=tests/acceptance", "-q"]
+
+[tests]
+single = ["pytest", "{path}", "-q"]
+batch = ["pytest", "{paths}", "-q"]
+disqualify_exit_codes = [2, 3, 4, 5]
+disqualify_patterns = [
+  '^E\s+(ImportError|ModuleNotFoundError|SyntaxError|IndentationError|NameError)\b',
+  "fixture '.*' not found",
+]
+
+[policy]
+protected_paths = [".relay/", "relay.toml", "tests/acceptance/"]

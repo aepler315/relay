@@ -1,0 +1,2 @@
+typed.ts(1,5): error TS2322: Type 'string' is not assignable to type 'number'.
+typed.ts(2,1): error TS2304: Cannot find name 'add'.
