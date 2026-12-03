@@ -1,0 +1,16 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_________________________________ test_alpha __________________________________
+test_arithmetic.py:2: in test_alpha
+    assert 2 + 2 == 5
+E   assert (2 + 2) == 5
+__________________________________ test_beta __________________________________
+test_arithmetic.py:6: in test_beta
+    assert "relay".isupper()
+E   AssertionError: assert False
+E    +  where False = <built-in method isupper of str object at 0x00000192CD25A1C0>()
+E    +    where <built-in method isupper of str object at 0x00000192CD25A1C0> = 'relay'.isupper
+=========================== short test summary info ===========================
+FAILED test_arithmetic.py::test_alpha - assert (2 + 2) == 5
+FAILED test_arithmetic.py::test_beta - AssertionError: assert False
+2 failed in 0.05s

@@ -1,0 +1,84 @@
+# Copy to a Java/JUnit project with a committed Gradle wrapper (gradlew,
+# gradlew.bat, and gradle/wrapper/). Keep ordinary Java and tests in Gradle's
+# standard source sets. Keep .relay and tests/acceptance outside all tasks
+# reached by check, including any lint or type-check plugins you add.
+#
+# In build.gradle (Groovy DSL), add a separate source set and task. This uses
+# your existing testImplementation and testRuntimeOnly JUnit dependencies.
+#
+# sourceSets {
+#     acceptance {
+#         java.setSrcDirs(['tests/acceptance'])
+#         compileClasspath += sourceSets.main.output
+#         runtimeClasspath += sourceSets.main.output
+#     }
+# }
+# configurations {
+#     acceptanceImplementation.extendsFrom(testImplementation)
+#     acceptanceRuntimeOnly.extendsFrom(testRuntimeOnly)
+# }
+# tasks.register('acceptanceTest', Test) {
+#     testClassesDirs = sourceSets.acceptance.output.classesDirs
+#     classpath = sourceSets.acceptance.runtimeClasspath
+#     useJUnitPlatform()
+# }
+#
+# Match each acceptance filename to its unique Java class name. For example,
+# tests/acceptance/example/WidgetTest.java is selected by --tests '*WidgetTest'.
+# Replace the model placeholders and all four rates before using a live provider.
+# Rates are USD per million tokens. All-zero rates disable budget protection.
+
+[providers.anthropic]
+kind = "anthropic"
+api_key_env = "ANTHROPIC_API_KEY"
+
+[providers.openrouter]
+kind = "openai_compat"
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+
+[roles]
+mapper = { provider = "anthropic", model = "<mid-tier>", max_output_tokens = 8192 }
+architect = { provider = "anthropic", model = "<top-tier>", max_output_tokens = 16384 }
+builder = { provider = "anthropic", model = "<mid-tier>", max_output_tokens = 8192 }
+builder_escalated = { provider = "anthropic", model = "<top-tier>", max_output_tokens = 16384 }
+auditor = { provider = "openrouter", model = "<different-family>", max_output_tokens = 8192 }
+
+[prices]
+"<mid-tier>" = { input = 0.0, cached_input = 0.0, cache_write = 0.0, output = 0.0 }
+"<top-tier>" = { input = 0.0, cached_input = 0.0, cache_write = 0.0, output = 0.0 }
+"<different-family>" = { input = 0.0, cached_input = 0.0, cache_write = 0.0, output = 0.0 }
+
+[worktree]
+sync = [["./gradlew", "--no-daemon", "classes", "testClasses"]]
+resync_on = ["**/*.gradle", "**/*.gradle.kts", "**/gradle.properties", "gradle/**", "gradlew", "gradlew.bat"]
+exclude = ["**/.gradle/**", "**/build/**", ".relay/**"]
+
+[gates.commands]
+test = ["./gradlew", "--no-daemon", "check"]
+
+[tests]
+single = ["./gradlew", "--no-daemon", "acceptanceTest", "--tests", "*{stem}"]
+disqualify_patterns = [
+  '\bCompilation failed\b',
+  '\berror: (?:cannot find symbol|package .+ does not exist|.* expected|illegal start of expression)',
+  '\b(?:NoClassDefFoundError|ClassNotFoundException)\b',
+  '\bNo tests found for given includes\b',
+]
+
+[policy]
+protected_paths = [".relay/", "relay.toml", "tests/acceptance/"]
+# Standard tasks cannot edit these files. Include any scripts or plugin config
+# that control your gates or acceptance task. Use a scaffold task for planned
+# changes to runner configuration.
+runner_config_paths = [
+  "**/build.gradle",
+  "**/build.gradle.kts",
+  "**/settings.gradle",
+  "**/settings.gradle.kts",
+  "**/gradle.properties",
+  "gradle/**",
+  "gradlew",
+  "gradlew.bat",
+  "**/config/checkstyle/**",
+]

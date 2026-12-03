@@ -1,0 +1,42 @@
+FAIL ./math.test.js
+  arithmetic
+    × adds values (2 ms)
+    × doubles values
+
+  ● arithmetic › adds values
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 5
+    Received: 4
+
+      1 | describe("arithmetic", () => {
+    > 2 |   test("adds values", () => expect(2 + 2).toBe(5));
+        |                                           ^
+      3 |   test("doubles values", () => expect(2 * 2).toBe(6));
+      4 | });
+      5 |
+
+      at Object.toBe (math.test.js:2:43)
+
+  ● arithmetic › doubles values
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 6
+    Received: 4
+
+      1 | describe("arithmetic", () => {
+      2 |   test("adds values", () => expect(2 + 2).toBe(5));
+    > 3 |   test("doubles values", () => expect(2 * 2).toBe(6));
+        |                                              ^
+      4 | });
+      5 |
+
+      at Object.toBe (math.test.js:3:46)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 2 total
+Snapshots:   0 total
+Time:        0.226 s, estimated 1 s
+Ran all test suites matching math.test.js.

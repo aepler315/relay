@@ -1,0 +1,6 @@
+data: {"id":"chatcmpl-fixture","choices":[{"index":0,"delta":{"role":"assistant","content":"Ready."},"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-fixture","choices":[{"index":0,"delta":{},"finish_reason":"stop"}],"usage":null}
+
+data: [DONE]
+

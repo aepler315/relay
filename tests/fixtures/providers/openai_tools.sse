@@ -1,0 +1,14 @@
+: OPENROUTER PROCESSING
+
+data: {"id":"chatcmpl-fixture","object":"chat.completion.chunk","choices":[{"index":0,"delta":{"role":"assistant","content":"Checking "},"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl-fixture","choices":[{"index":0,"delta":{"content":"both.","tool_calls":[{"index":1,"id":"call_2","type":"function","function":{"name":"search","arguments":"{\"pattern\":"}},{"index":0,"id":"call_1","type":"function","function":{"name":"read_file","arguments":"{\"path\":"}}]},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-fixture","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"\"src/é.py\"}"}},{"index":1,"function":{"arguments":"\"value\"}"}}]},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-fixture","choices":[{"index":0,"delta":{},"finish_reason":"tool_calls"}],"usage":null}
+
+data: {"id":"chatcmpl-fixture","choices":[],"usage":{"prompt_tokens":24,"completion_tokens":19,"prompt_tokens_details":{"cached_tokens":13,"cache_write_tokens":4}}}
+
+data: [DONE]
+

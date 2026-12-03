@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "relay"
+version = "0.1.0"
+description = "A deterministic CLI for gated, model-assisted changes in Git worktrees."
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.27",
+    "pydantic>=2.7,<3",
+    "rich>=13.7",
+    "tomli-w>=1.0",
+    "typer>=0.16",
+]
+
+[project.optional-dependencies]
+dev = [
+    "mypy>=1.11",
+    "pytest>=8.2",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+relay = "relay.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["relay", "relay.*"]
+namespaces = false
+
+[tool.ruff]
+target-version = "py312"
+include = ["*.py", "*.pyi", "pyproject.toml"]
+extend-exclude = ["build"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
