@@ -133,6 +133,26 @@ def _cited_clauses(document: str, refs: set[str]) -> str:
     return "\n".join(lines)
 
 
+_DISCOVERY_SUFFIXES = ("_test", "_spec", "TestCase", "Tests", "Test", "Spec")
+
+
+def audit_test_name(name: str) -> str:
+    """Derive an audit filename that keeps the runner's discovery pattern.
+
+    test_add.py -> test_add_audit.py, widget.test.ts -> widget_audit.test.ts,
+    add_test.go -> add_audit_test.go, WidgetTest.java -> WidgetAuditTest.java.
+    """
+    base, dot, rest = name.partition(".")
+    for suffix in _DISCOVERY_SUFFIXES:
+        if base.endswith(suffix) and len(base) > len(suffix):
+            marker = "_audit" if suffix.startswith("_") else "Audit"
+            base = f"{base.removesuffix(suffix)}{marker}{suffix}"
+            break
+    else:
+        base = f"{base}_audit"
+    return f"{base}{dot}{rest}"
+
+
 def audit_test_location(task: Task) -> str:
     """Name where write_audit_test accepts files, so the auditor does not guess."""
     tests = sorted(PurePosixPath(path) for path in task.acceptance.test_files)
@@ -140,7 +160,7 @@ def audit_test_location(task: Task) -> str:
         return "This task has no acceptance tests, so write_audit_test is unavailable."
     parents = sorted({test.parent.as_posix() for test in tests})
     first = tests[0]
-    example = first.with_name(f"{first.stem}_audit{first.suffix}")
+    example = first.with_name(audit_test_name(first.name))
     return (
         "write_audit_test only accepts a new file directly inside "
         + ", ".join(f"{parent}/" for parent in parents)

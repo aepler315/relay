@@ -9,7 +9,7 @@ from relay.config import PriceConfig, RelayConfig
 from relay.gates import GateEntry, GateRun
 from relay.git_ops import git_checked
 from relay.ledger import Ledger
-from relay.prompts.auditor import bounded_audit_diff
+from relay.prompts.auditor import audit_test_name, bounded_audit_diff
 from relay.providers.base import Capabilities, ChatResponse, ToolCall
 from relay.providers.fake import FakeProvider
 from relay.roles.auditor import run_auditor
@@ -202,6 +202,22 @@ def test_audit_prompt_turns_and_confined_test_writes(
     assert "exit code: 0" in fixed.messages[-1].text
     assert "[log:" in fixed.messages[-1].text
     assert last.forced_tool == "submit_verdict"
+
+
+@pytest.mark.parametrize(
+    ("acceptance", "expected"),
+    [
+        ("test_add.py", "test_add_audit.py"),
+        ("widget.test.ts", "widget_audit.test.ts"),
+        ("widget.spec.tsx", "widget_audit.spec.tsx"),
+        ("add_test.go", "add_audit_test.go"),
+        ("WidgetTest.java", "WidgetAuditTest.java"),
+        ("WidgetTests.kt", "WidgetAuditTests.kt"),
+        ("widget_spec.rb", "widget_audit_spec.rb"),
+    ],
+)
+def test_audit_test_name_keeps_discovery_suffix(acceptance: str, expected: str) -> None:
+    assert audit_test_name(acceptance) == expected
 
 
 def test_bounded_diff_collapses_lockfile_binary_and_large_hunks(tmp_path: Path) -> None:
