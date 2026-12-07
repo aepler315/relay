@@ -9,7 +9,7 @@ from relay.config import PriceConfig, RelayConfig
 from relay.gates import GateEntry, GateRun
 from relay.git_ops import git_checked
 from relay.ledger import Ledger
-from relay.prompts.auditor import bounded_audit_diff
+from relay.prompts.auditor import audit_test_name, bounded_audit_diff
 from relay.providers.base import Capabilities, ChatResponse, ToolCall
 from relay.providers.fake import FakeProvider
 from relay.roles.auditor import run_auditor
@@ -186,6 +186,9 @@ def test_audit_prompt_turns_and_confined_test_writes(
     assert "S-2 Unrelated" not in initial
     assert "# approved test" in initial and "+a = 2" in initial
     assert "gates/lint.log" in initial
+    assert "## Audit test location" in initial
+    assert "directly inside tests/acceptance/" in initial
+    assert "tests/acceptance/test_original_audit.py" in initial
     assert second.messages[-1].role == "user"
     assert "call" in second.messages[-1].text.lower()
     assert "Preseeded gate output" in third.messages[-3].text
@@ -194,11 +197,27 @@ def test_audit_prompt_turns_and_confined_test_writes(
     assert "Error:" in fourth.messages[-2].text
     assert "Error:" in fourth.messages[-1].text
     assert "runner configuration" in blocked_nested.messages[-1].text
-    assert "Invalid or reserved" in wrote.messages[-1].text
+    assert "directly inside tests/acceptance/" in wrote.messages[-1].text
     assert approved_path in ran.messages[-1].text
     assert "exit code: 0" in fixed.messages[-1].text
     assert "[log:" in fixed.messages[-1].text
     assert last.forced_tool == "submit_verdict"
+
+
+@pytest.mark.parametrize(
+    ("acceptance", "expected"),
+    [
+        ("test_add.py", "test_add_audit.py"),
+        ("widget.test.ts", "widget_audit.test.ts"),
+        ("widget.spec.tsx", "widget_audit.spec.tsx"),
+        ("add_test.go", "add_audit_test.go"),
+        ("WidgetTest.java", "WidgetAuditTest.java"),
+        ("WidgetTests.kt", "WidgetAuditTests.kt"),
+        ("widget_spec.rb", "widget_audit_spec.rb"),
+    ],
+)
+def test_audit_test_name_keeps_discovery_suffix(acceptance: str, expected: str) -> None:
+    assert audit_test_name(acceptance) == expected
 
 
 def test_bounded_diff_collapses_lockfile_binary_and_large_hunks(tmp_path: Path) -> None:

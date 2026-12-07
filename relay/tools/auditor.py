@@ -115,14 +115,21 @@ def audit_test_path(
             )
         for spelling in (candidate.lexical, candidate.resolved):
             folded = PurePosixPath(spelling.casefold())
+            if folded.parent.as_posix() not in parent_names:
+                allowed = ", ".join(sorted(f"{p.as_posix()}/" for p in parents))
+                raise ValueError(
+                    f"Audit test path must be directly inside {allowed or 'an acceptance test directory'}: {path!r}"
+                )
             if (
                 not is_test_argument_path(spelling)
-                or folded.parent.as_posix() not in parent_names
                 or not policy.is_configured_protected(spelling)
                 or folded.name == "__init__.py"
                 or folded.as_posix() in known
             ):
-                raise ValueError(f"Invalid or reserved audit test path: {path!r}")
+                raise ValueError(
+                    f"Invalid or reserved audit test path: {path!r}. "
+                    "Use a new test file name that no acceptance or audit test uses."
+                )
     return canonical
 
 

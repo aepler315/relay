@@ -24,7 +24,9 @@ from relay.providers.base import (
     Usage,
 )
 
-CAPABILITIES = Capabilities(caching=True, extended_cache_ttl=True, strict_tools=True)
+CAPABILITIES = Capabilities(
+    caching=True, extended_cache_ttl=True, strict_tools=True, forced_tool_choice=True
+)
 _API_VERSION = "2023-06-01"
 _UNSUPPORTED_STRICT_BOUNDS = frozenset(
     {
