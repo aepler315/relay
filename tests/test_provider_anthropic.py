@@ -230,6 +230,40 @@ def test_anthropic_sends_grouped_tool_results_and_cache_breakpoints() -> None:
     )
 
 
+def test_anthropic_forces_named_tool_choice_by_default() -> None:
+    from relay.providers.anthropic import AnthropicProvider
+
+    request = ChatRequest(
+        model=_MODEL,
+        max_output_tokens=30,
+        messages=(ChatMessage(role="user", text="Finish."),),
+        tools=(
+            ToolDefinition(
+                name="submit_verdict",
+                description="End",
+                input_schema={"type": "object"},
+            ),
+        ),
+        forced_tool="submit_verdict",
+    )
+    role = RoleConfig(model=_MODEL, max_output_tokens=30, provider="anthropic")
+    wire_requests: list[httpx.Request] = []
+
+    def handler(wire: httpx.Request) -> httpx.Response:
+        wire_requests.append(wire)
+        return _sse(_fixture("text"))
+
+    with _anthropic_client(handler) as client:
+        provider = AnthropicProvider("fake-key", client=client)
+        prepared = request.for_capabilities(
+            provider.capabilities().with_overrides(role), cache_ttl="default"
+        )
+        provider.complete(prepared)
+
+    payload = json.loads(wire_requests[0].content)
+    assert payload["tool_choice"] == {"type": "tool", "name": "submit_verdict"}
+
+
 def test_anthropic_applies_role_overrides_and_completes_prefill() -> None:
     from relay.providers.anthropic import AnthropicProvider
 

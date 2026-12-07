@@ -186,6 +186,9 @@ def test_audit_prompt_turns_and_confined_test_writes(
     assert "S-2 Unrelated" not in initial
     assert "# approved test" in initial and "+a = 2" in initial
     assert "gates/lint.log" in initial
+    assert "## Audit test location" in initial
+    assert "directly inside tests/acceptance/" in initial
+    assert "tests/acceptance/test_original_audit.py" in initial
     assert second.messages[-1].role == "user"
     assert "call" in second.messages[-1].text.lower()
     assert "Preseeded gate output" in third.messages[-3].text
@@ -194,7 +197,7 @@ def test_audit_prompt_turns_and_confined_test_writes(
     assert "Error:" in fourth.messages[-2].text
     assert "Error:" in fourth.messages[-1].text
     assert "runner configuration" in blocked_nested.messages[-1].text
-    assert "Invalid or reserved" in wrote.messages[-1].text
+    assert "directly inside tests/acceptance/" in wrote.messages[-1].text
     assert approved_path in ran.messages[-1].text
     assert "exit code: 0" in fixed.messages[-1].text
     assert "[log:" in fixed.messages[-1].text
